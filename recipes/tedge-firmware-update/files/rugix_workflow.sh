@@ -14,6 +14,9 @@ if [ -z "$NETRC_FILE" ]; then
         NETRC_FILE="/etc/tedge/plugins/.netrc"
     elif [ -f /etc/tedge/.netrc ]; then
         NETRC_FILE="/etc/tedge/.netrc"
+    else
+        # newer curl versions refuse an empty value for --netrc-file
+        NETRC_FILE="/dev/null"
     fi
 fi
 
