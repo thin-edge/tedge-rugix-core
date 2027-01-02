@@ -40,13 +40,13 @@ install -D -m 755 "${RECIPE_DIR}/files/fdo-show-claim-code" -t /usr/libexec/
 install -D -m 644 "${RECIPE_DIR}/files/10-image.conf" -t /usr/lib/systemd/system/fdo.service.d/
 
 # The page shows the claim code to everybody in the local network, so it has to be asked for
-if [ "$FDO_STATUS_PAGE" = 1 ]; then
-    echo "Adding the status page of fdo" >&2
-    apt-get install -y --no-install-recommends qrencode
-    install -D -m 755 "${RECIPE_DIR}/files/fdo-status-page" -t /usr/libexec/
-    install -D -m 644 "${RECIPE_DIR}/files/fdo-status-page.socket" -t /usr/lib/systemd/system/
-    install -D -m 644 "${RECIPE_DIR}/files/fdo-status-page@.service" -t /usr/lib/systemd/system/
-    install -D -m 644 "${RECIPE_DIR}/files/20-status-page.conf" -t /usr/lib/systemd/system/fdo.service.d/
+if [ -n "$FDO_STATUS_PORT" ]; then
+    if ! fdo run --help | grep -q -- --status-port; then
+        echo "ERROR: FDO_STATUS_PORT needs fdo 0.3.0 or later, but this is $(fdo --version)" >&2
+        exit 1
+    fi
+    echo "Adding the status page of fdo. port=$FDO_STATUS_PORT" >&2
+    echo "FDO_STATUS_PORT=$FDO_STATUS_PORT" >> /etc/fdo/fdo.env
 fi
 
 # The identity of the device must survive firmware updates

@@ -1,9 +1,0 @@
-[Unit]
-Description=Status page of the FDO onboarding
-ConditionPathExists=!/var/lib/fdo/onboarded
-
-[Socket]
-ListenStream=80
-Accept=yes
-MaxConnections=16
-MaxConnectionsPerSource=4

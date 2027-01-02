@@ -47,16 +47,23 @@ To read it over SSH, run `fdo claim-code`.
 
 #### Status page
 
-Set `FDO_STATUS_PAGE=1` in the `.env` file to show the progress and the claim code on a web page of the device, so that nobody has to log in or connect a screen.
+Set `FDO_STATUS_PORT=80` (or another port) in the `.env` file to show the progress and the claim code on a web page of the device, so that nobody has to log in or connect a screen.
+It needs `fdo` 0.3.0 or later.
 Open `http://<device name>.local`, or use the address of the device from your router.
+Add the port if it is not 80, for example `http://<device name>.local:8080`.
 The command `dns-sd -B _tedge._tcp` (macOS) or `avahi-browse _tedge._tcp` (Linux) lists the devices in the local network.
 
 The page is meant for trials.
 Everybody in the local network can read the claim code, and whoever enters it first owns the device.
 Nothing can be changed on the page.
-It uses port 80, and stops five minutes after the device is connected.
+It stops five minutes after the device is connected.
 
-The name of the device is the output of `tedge-identity`.
+#### Name and identity of the device
+
+The device tells the server the output of `tedge-identity` as its name, for example `rpi4-dca632000000`.
+The server decides which device ID (external ID) the device gets in Cumulocity, and can use this name for it.
+To change the name, replace `/usr/bin/tedge-identity` in your own layer.
+
 The identity is stored in `/var/lib/fdo`, which is kept during firmware updates.
 Use `fdo status` and `journalctl -u fdo` to check the progress.
 
