@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs before fdo.service, with the settings of /etc/fdo/fdo.env. Adds the ones that each device has for itself.
+# Exit status 1 skips the service without a failure.
+set -eu
+
+if [ -z "${FDO_MFG_URL:-}" ] && [ ! -e /var/lib/fdo/credential ]; then
+    echo "fdo is not used: FDO_MFG_URL is not set in /etc/fdo/fdo.env"
+    exit 1
+fi
+{
+    if [ -z "${FDO_DEVICE_INFO:-}" ]; then
+        name=$(tedge-identity 2> /dev/null) || name=$(cat /proc/sys/kernel/hostname)
+        echo "FDO_DEVICE_INFO=$name"
+    fi
+    if [ -z "${FDO_CLAIM_CODE_COMMAND:-}" ]; then
+        echo "FDO_CLAIM_CODE_COMMAND=/usr/libexec/fdo-show-claim-code"
+    fi
+} > /run/fdo-image.env
