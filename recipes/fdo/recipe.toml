@@ -1,10 +1,14 @@
 #:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.0/schemas/rugix-bakery-recipe.schema.json
 description = "Onboard the device to Cumulocity on its first start, with FIDO Device Onboard"
 
-dependencies = ["tedge-bootstrap"]
+dependencies = [
+    "tedge-community-repo",
+    "tedge-bootstrap",
+]
 
 [parameters]
-# Folder in the project with the Debian packages of fdo
+# Optional folder in the project with the Debian packages of fdo.
+# Without a package for the architecture there, fdo is installed from the community repository
 packages = { default = "packages" }
 # URL of the factory server which gives a new device its identity (FDO_MFG_URL in the .env file takes precedence).
 # fdo is not installed if it is empty

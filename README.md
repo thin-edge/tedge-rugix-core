@@ -23,10 +23,7 @@ Nobody has to log in to the device.
 The recipe does nothing unless it is configured.
 To use it:
 
-1. Put the Debian packages of the client (`fdo_<version>_<arch>.deb`) in the folder `packages` of your project.
-   The package for `armhf` needs ARMv7, so it does not run on a Raspberry Pi 1 or Zero.
-
-2. Set the address of the factory server in the `.env` file of your project:
+1. Set the address of the factory server in the `.env` file of your project:
 
     ```sh
     FDO_MFG_URL=https://factory.example.com
@@ -38,8 +35,12 @@ To use it:
 
     An image with a factory token must not be public, as it exposes the token.
 
-3. Build and flash the image.
+2. Build and flash the image.
    On the first start, the device gets its FDO identity and waits for its owner.
+
+The client is installed from the thin-edge.io community repository.
+To use another version, put its Debian package (`fdo_<version>_<arch>.deb`) in the folder `packages` of your project.
+The package for `armhf` needs ARMv7, so it does not run on a Raspberry Pi 1 or Zero.
 
 If the server offers a claim code for the device, the code is shown on the console (screen or serial port).
 To read it over SSH, run `fdo claim-code`.

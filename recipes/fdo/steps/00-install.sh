@@ -15,18 +15,19 @@ if [ -z "$FDO_MFG_URL" ]; then
     exit 0
 fi
 
-# Only now, as a folder that does not exist causes a rebuild each time
-echo "$RECIPE_PARAM_PACKAGES" >> "${LAYER_REBUILD_IF_CHANGED}"
-
 ARCH=$(dpkg --print-architecture)
-PACKAGE=$(find "$RUGIX_PROJECT_DIR/$RECIPE_PARAM_PACKAGES" -name "fdo_*_${ARCH}.deb" 2>/dev/null | sort -V | tail -n1)
-if [ -z "$PACKAGE" ]; then
-    echo "FDO_MFG_URL is set, but there is no package fdo_*_${ARCH}.deb in the folder $RECIPE_PARAM_PACKAGES of the project" >&2
-    exit 1
+PACKAGE=
+if [ -d "$RUGIX_PROJECT_DIR/$RECIPE_PARAM_PACKAGES" ]; then
+    echo "$RECIPE_PARAM_PACKAGES" >> "${LAYER_REBUILD_IF_CHANGED}"
+    PACKAGE=$(find "$RUGIX_PROJECT_DIR/$RECIPE_PARAM_PACKAGES" -name "fdo_*_${ARCH}.deb" | sort -V | tail -n1)
 fi
 
-echo "Installing fdo from $(basename "$PACKAGE"). url=$FDO_MFG_URL" >&2
-dpkg -i "$PACKAGE"
+echo "Installing fdo. url=$FDO_MFG_URL, package=${PACKAGE:-community repository}" >&2
+if [ -n "$PACKAGE" ]; then
+    dpkg -i "$PACKAGE"
+else
+    apt-get install -y --no-install-recommends fdo
+fi
 
 echo "FDO_MFG_URL=$FDO_MFG_URL" >> /etc/fdo/fdo.env
 if [ -n "$FDO_FACTORY_TOKEN" ]; then
