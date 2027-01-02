@@ -1,0 +1,11 @@
+#!/bin/sh
+# Shows the claim code of a device without an owner on its console: a screen or a serial cable.
+# fdo calls it: show CODE QR SECONDS, locked, or clear.
+# The code must not get into a log, because whoever can read it can claim the device.
+set -eu
+case "$1" in
+    show) text="This device has no owner yet. To claim it, enter the code $2 within $(($4 / 60)) minutes." ;;
+    locked) text="This device is not sold yet, so nobody can claim it." ;;
+    *) exit 0 ;;
+esac
+printf '\r\n%s\r\n' "$text" > /dev/console

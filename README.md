@@ -13,6 +13,43 @@ We follow [Cargo's flavor of semantic versioning](https://doc.rust-lang.org/carg
 You can also use the most recent development version by omitting the `branch` property.
 Please be aware that this may break your builds if we introduce backwards-incompatible changes.
 
+## Recipes
+
+### fdo
+
+Installs the `fdo` client, which onboards a device to Cumulocity on its first start using [FIDO Device Onboard (FDO)](https://fidoalliance.org/device-onboarding-overview/).
+Nobody has to log in to the device.
+
+The recipe does nothing unless it is configured.
+To use it:
+
+1. Put the Debian packages of the client (`fdo_<version>_<arch>.deb`) in the folder `packages` of your project.
+   The package for `armhf` needs ARMv7, so it does not run on a Raspberry Pi 1 or Zero.
+
+2. Set the address of the factory server in the `.env` file of your project:
+
+    ```sh
+    FDO_MFG_URL=https://factory.example.com
+
+    # Optional: token of the factory server. Without it, the device registers itself
+    # if the server allows it
+    #FDO_FACTORY_TOKEN=
+    ```
+
+    An image with a factory token must not be public, as it exposes the token.
+
+3. Build and flash the image.
+   On the first start, the device gets its FDO identity and waits for its owner.
+
+If the server offers a claim code for the device, the code is shown on the console (screen or serial port).
+To read it over SSH, run `fdo claim-code`.
+
+The name of the device is the output of `tedge-identity`.
+The identity is stored in `/var/lib/fdo`, which is kept during firmware updates.
+Use `fdo status` and `journalctl -u fdo` to check the progress.
+
+If you build your own layer, add the recipe `tedge-rugix-core/fdo` to it.
+
 ## Development
 
 ### Prerequisites
