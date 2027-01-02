@@ -45,6 +45,17 @@ The package for `armhf` needs ARMv7, so it does not run on a Raspberry Pi 1 or Z
 If the server offers a claim code for the device, the code is shown on the console (screen or serial port).
 To read it over SSH, run `fdo claim-code`.
 
+#### Status page
+
+Set `FDO_STATUS_PAGE=1` in the `.env` file to show the progress and the claim code on a web page of the device, so that nobody has to log in or connect a screen.
+Open `http://<device name>.local`, or use the address of the device from your router.
+The command `dns-sd -B _tedge._tcp` (macOS) or `avahi-browse _tedge._tcp` (Linux) lists the devices in the local network.
+
+The page is meant for trials.
+Everybody in the local network can read the claim code, and whoever enters it first owns the device.
+Nothing can be changed on the page.
+It uses port 80, and stops five minutes after the device is connected.
+
 The name of the device is the output of `tedge-identity`.
 The identity is stored in `/var/lib/fdo`, which is kept during firmware updates.
 Use `fdo status` and `journalctl -u fdo` to check the progress.

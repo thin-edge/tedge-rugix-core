@@ -1,11 +1,22 @@
 #!/bin/sh
-# Shows the claim code of a device without an owner on its console: a screen or a serial cable.
+# Shows the claim code of a device without an owner on its console (a screen or a serial cable) and on the status page.
 # fdo calls it: show CODE QR SECONDS, locked, or clear.
 # The code must not get into a log, because whoever can read it can claim the device.
 set -eu
+umask 077
+FILE=/run/fdo-claim-code
 case "$1" in
-    show) text="This device has no owner yet. To claim it, enter the code $2 within $(($4 / 60)) minutes." ;;
-    locked) text="This device is not sold yet, so nobody can claim it." ;;
-    *) exit 0 ;;
+    show)
+        echo "$2 $3 $(($(date +%s) + $4))" > "$FILE"
+        text="This device has no owner yet. To claim it, enter the code $2 within $(($4 / 60)) minutes."
+        ;;
+    locked)
+        echo "locked - $(($(date +%s) + 86400))" > "$FILE"
+        text="This device is not sold yet, so nobody can claim it."
+        ;;
+    *)
+        rm -f "$FILE"
+        exit 0
+        ;;
 esac
 printf '\r\n%s\r\n' "$text" > /dev/console

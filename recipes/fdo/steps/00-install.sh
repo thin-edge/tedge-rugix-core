@@ -39,6 +39,16 @@ install -D -m 755 "${RECIPE_DIR}/files/fdo-image-settings" -t /usr/libexec/
 install -D -m 755 "${RECIPE_DIR}/files/fdo-show-claim-code" -t /usr/libexec/
 install -D -m 644 "${RECIPE_DIR}/files/10-image.conf" -t /usr/lib/systemd/system/fdo.service.d/
 
+# The page shows the claim code to everybody in the local network, so it has to be asked for
+if [ "$FDO_STATUS_PAGE" = 1 ]; then
+    echo "Adding the status page of fdo" >&2
+    apt-get install -y --no-install-recommends qrencode
+    install -D -m 755 "${RECIPE_DIR}/files/fdo-status-page" -t /usr/libexec/
+    install -D -m 644 "${RECIPE_DIR}/files/fdo-status-page.socket" -t /usr/lib/systemd/system/
+    install -D -m 644 "${RECIPE_DIR}/files/fdo-status-page@.service" -t /usr/lib/systemd/system/
+    install -D -m 644 "${RECIPE_DIR}/files/20-status-page.conf" -t /usr/lib/systemd/system/fdo.service.d/
+fi
+
 # The identity of the device must survive firmware updates
 install -D -m 644 "${RECIPE_DIR}/files/fdo.toml" -t /etc/rugix/state/
 
